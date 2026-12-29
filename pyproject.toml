@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "divan-i-humayun"
+version = "0.1.0"
+description = "The Imperial Council of LLMs: zero-dependency adversarial multi-LLM parliament with blind judging, real-disk claim verification, anti-sycophancy guards, live SSE spectator, and interactive HTML decision ballot."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [{ name = "Cagri Eminoglu" }]
+keywords = ["llm", "multi-agent", "debate", "council", "evaluation", "adversarial", "cli", "zero-dependency"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/ceminson/divan-i-humayun"
+Repository = "https://github.com/ceminson/divan-i-humayun"
+Issues = "https://github.com/ceminson/divan-i-humayun/issues"
+
+[project.scripts]
+divan = "divan_i_humayun.cli:main"
+divan-i-humayun = "divan_i_humayun.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["divan_i_humayun*"]

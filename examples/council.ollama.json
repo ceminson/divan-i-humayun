@@ -1,0 +1,60 @@
+{
+  "title": "Divan-i Humayun (Local Ollama · $0 Cloud Cost)",
+  "protocol": "golden_idea",
+  "context_window_chars": 14000,
+  "max_words_per_turn": 240,
+  "redact_outbound": true,
+  "require_kill_criterion": true,
+  "councilors": [
+    {
+      "name": "DeepSeek-R1",
+      "adapter": "ollama",
+      "model": "deepseek-r1:8b",
+      "role": "Systems & Edge-Case Skeptic",
+      "color": "#2563EB",
+      "vendor_family": "deepseek",
+      "endpoint": "http://127.0.0.1:11434/api/chat",
+      "timeout_sec": 180
+    },
+    {
+      "name": "Qwen-Coder",
+      "adapter": "ollama",
+      "model": "qwen2.5-coder:7b",
+      "role": "Pragmatic Implementation Engineer",
+      "color": "#059669",
+      "vendor_family": "qwen",
+      "endpoint": "http://127.0.0.1:11434/api/chat",
+      "timeout_sec": 180
+    },
+    {
+      "name": "Gemma",
+      "adapter": "ollama",
+      "model": "gemma3:12b",
+      "role": "Devil's Advocate (Privacy, Bloat & BS Detector)",
+      "color": "#B0180E",
+      "vendor_family": "google",
+      "endpoint": "http://127.0.0.1:11434/api/chat",
+      "timeout_sec": 180
+    },
+    {
+      "name": "Llama",
+      "adapter": "ollama",
+      "model": "llama3.1:8b",
+      "role": "Developer Experience & Clarity",
+      "color": "#D97706",
+      "vendor_family": "meta",
+      "endpoint": "http://127.0.0.1:11434/api/chat",
+      "timeout_sec": 180
+    }
+  ],
+  "judge": {
+    "name": "BlindJudge",
+    "adapter": "ollama",
+    "model": "mistral:7b",
+    "role": "Excluded Blind Evaluator",
+    "color": "#0F172A",
+    "vendor_family": "mistral",
+    "endpoint": "http://127.0.0.1:11434/api/chat",
+    "timeout_sec": 180
+  }
+}

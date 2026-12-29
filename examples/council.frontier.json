@@ -1,0 +1,70 @@
+{
+  "title": "Divan-i Humayun (Mixed Frontier APIs & Local CLIs)",
+  "protocol": "red_team",
+  "context_window_chars": 14000,
+  "max_words_per_turn": 240,
+  "redact_outbound": true,
+  "require_kill_criterion": true,
+  "councilors": [
+    {
+      "name": "DeepSeek",
+      "adapter": "openai_compat",
+      "model": "deepseek-reasoner",
+      "role": "Algorithms, Failure Modes & Data Integrity",
+      "color": "#2563EB",
+      "vendor_family": "deepseek",
+      "endpoint": "https://api.deepseek.com/v1/chat/completions",
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "timeout_sec": 180
+    },
+    {
+      "name": "GPT",
+      "adapter": "openai_compat",
+      "model": "gpt-4.1",
+      "role": "Product Craft & API Ergonomics",
+      "color": "#059669",
+      "vendor_family": "openai",
+      "endpoint": "https://api.openai.com/v1/chat/completions",
+      "api_key_env": "OPENAI_API_KEY",
+      "timeout_sec": 180
+    },
+    {
+      "name": "Gemini",
+      "adapter": "gemini",
+      "model": "gemini-2.5-pro",
+      "role": "Scale, Grounding & Cross-Domain Synthesis",
+      "color": "#7C3AED",
+      "vendor_family": "google",
+      "api_key_env": "GEMINI_API_KEY",
+      "timeout_sec": 180
+    },
+    {
+      "name": "ClaudeCLI",
+      "adapter": "subprocess",
+      "model": "claude",
+      "role": "Epistemic Rigor & Verification Auditor",
+      "color": "#D97706",
+      "vendor_family": "anthropic",
+      "command": ["claude", "-p", "{prompt}"],
+      "timeout_sec": 240
+    },
+    {
+      "name": "GemmaLocal",
+      "adapter": "ollama",
+      "model": "gemma3:12b",
+      "role": "Devil's Advocate (Privacy & Zero-Bloat)",
+      "color": "#B0180E",
+      "vendor_family": "google",
+      "endpoint": "http://127.0.0.1:11434/api/chat",
+      "timeout_sec": 180
+    }
+  ],
+  "judge": {
+    "name": "IndependentBlindJudge",
+    "adapter": "manual",
+    "model": "independent",
+    "role": "Excluded Blind Evaluator",
+    "color": "#0F172A",
+    "vendor_family": "independent"
+  }
+}

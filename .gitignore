@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.divan_sessions/
+demo_out/
+.DS_Store
+.env
+*.local.json

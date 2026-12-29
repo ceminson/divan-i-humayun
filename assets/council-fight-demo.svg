@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Divan-i Humayun 5-Model Adversarial Council Live Demo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07090E"/>
+      <stop offset="100%" stop-color="#0E121C"/>
+    </linearGradient>
+    <linearGradient id="crimsonLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#B0180E" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#C93026" stop-opacity="1"/>
+      <stop offset="75%" stop-color="#D4B475" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#D4B475" stop-opacity="0"/>
+    </linearGradient>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .serif { font-family: Georgia, "Iowan Old Style", serif; }
+      .pulse { animation: pulse 2s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+      .s1 { animation: show1 18s infinite; opacity: 0; }
+      .s2 { animation: show2 18s infinite; opacity: 0; }
+      .s3 { animation: show3 18s infinite; opacity: 0; }
+      .s4 { animation: show4 18s infinite; opacity: 0; }
+      .s5 { animation: show5 18s infinite; opacity: 0; }
+      .s6 { animation: show6 18s infinite; opacity: 0; }
+      @keyframes show1 { 0%,4% { opacity: 0; } 7%,94% { opacity: 1; } 98%,100% { opacity: 0; } }
+      @keyframes show2 { 0%,15% { opacity: 0; } 18%,94% { opacity: 1; } 98%,100% { opacity: 0; } }
+      @keyframes show3 { 0%,28% { opacity: 0; } 31%,94% { opacity: 1; } 98%,100% { opacity: 0; } }
+      @keyframes show4 { 0%,42% { opacity: 0; } 45%,94% { opacity: 1; } 98%,100% { opacity: 0; } }
+      @keyframes show5 { 0%,56% { opacity: 0; } 59%,94% { opacity: 1; } 98%,100% { opacity: 0; } }
+      @keyframes show6 { 0%,70% { opacity: 0; } 74%,94% { opacity: 1; } 98%,100% { opacity: 0; } }
+    </style>
+  </defs>
+
+  <rect width="960" height="540" rx="14" fill="url(#bg)" stroke="#232838" stroke-width="1.5"/>
+
+  <!-- Top Chamber Chrome -->
+  <rect x="0" y="0" width="960" height="44" rx="14" fill="#10141F"/>
+  <rect x="0" y="30" width="960" height="14" fill="#10141F"/>
+  <line x1="0" y1="44" x2="960" y2="44" stroke="#232838" stroke-width="1"/>
+  <circle cx="24" cy="22" r="5.5" fill="#C93026"/>
+  <circle cx="44" cy="22" r="5.5" fill="#D97706"/>
+  <circle cx="64" cy="22" r="5.5" fill="#10B981"/>
+  <text x="90" y="26" class="mono" font-size="12" fill="#D4B475" letter-spacing="1.5">DIVAN-I HUMAYUN · IMPERIAL COUNCIL CHAMBER (0 RUNTIME DEPS)</text>
+  <circle cx="776" cy="22" r="4.5" fill="#10B981" class="pulse"/>
+  <text x="790" y="26" class="mono" font-size="11" fill="#10B981">SSE LIVE · SHA-256 CHAIN</text>
+
+  <!-- Command Line Prompt -->
+  <text x="28" y="74" class="mono" font-size="13" fill="#9A958A">$</text>
+  <text x="46" y="74" class="mono" font-size="13" fill="#EDE7DC">divan demo --rounds 2 --repo-root .</text>
+  <rect x="752" y="57" width="180" height="22" rx="4" fill="#161A26" stroke="#2B3245"/>
+  <text x="842" y="72" text-anchor="middle" class="mono" font-size="10.5" fill="#D4B475">PROTOCOL: GOLDEN_IDEA</text>
+  <line x1="28" y1="88" x2="932" y2="88" stroke="url(#crimsonLine)" stroke-width="1.2"/>
+
+  <!-- Card 1: DeepSeek -->
+  <g class="s1">
+    <rect x="28" y="102" width="904" height="58" rx="7" fill="#10141F" stroke="#232838"/>
+    <rect x="28" y="102" width="4" height="58" rx="2" fill="#2563EB"/>
+    <text x="46" y="123" class="mono" font-size="12" font-weight="700" fill="#60A5FA">DeepSeek</text>
+    <text x="122" y="123" class="mono" font-size="11" fill="#9A958A">Systems Architect · Round 1</text>
+    <rect x="758" y="109" width="160" height="19" rx="4" fill="#064E3B" fill-opacity="0.45" stroke="#10B981"/>
+    <text x="838" y="122" text-anchor="middle" class="mono" font-size="10" fill="#34D399">DISK VERIFIED · ledger.py</text>
+    <text x="46" y="146" class="mono" font-size="11.5" fill="#E2DDD3">Chain every turn with SHA-256 in divan_i_humayun/ledger.py. Kill Criterion: drop if FP &gt; 5%.</text>
+  </g>
+
+  <!-- Card 2: Claude -->
+  <g class="s2">
+    <rect x="28" y="170" width="904" height="58" rx="7" fill="#10141F" stroke="#232838"/>
+    <rect x="28" y="170" width="4" height="58" rx="2" fill="#D97706"/>
+    <text x="46" y="191" class="mono" font-size="12" font-weight="700" fill="#FBBF24">Claude</text>
+    <text x="108" y="191" class="mono" font-size="11" fill="#9A958A">Epistemic Auditor · Round 1</text>
+    <rect x="742" y="177" width="176" height="19" rx="4" fill="#064E3B" fill-opacity="0.45" stroke="#10B981"/>
+    <text x="830" y="190" text-anchor="middle" class="mono" font-size="10" fill="#34D399">DISK VERIFIED · evaluator.py</text>
+    <text x="46" y="214" class="mono" font-size="11.5" fill="#E2DDD3">Counter DeepSeek: strip names to Councilor-1..5 before blind judging &amp; flag vendor self-bias.</text>
+  </g>
+
+  <!-- Card 3: Gemini Hallucinating & Sycophancy CAUGHT -->
+  <g class="s3">
+    <rect x="28" y="238" width="904" height="66" rx="7" fill="#1B0E11" stroke="#C93026" stroke-width="1.2"/>
+    <rect x="28" y="238" width="4" height="66" rx="2" fill="#C93026"/>
+    <text x="46" y="259" class="mono" font-size="12" font-weight="700" fill="#C084FC">Gemini</text>
+    <text x="108" y="259" class="mono" font-size="11" fill="#9A958A">Scale Strategist · Round 1</text>
+    <rect x="570" y="245" width="184" height="19" rx="4" fill="#7F1D1D" fill-opacity="0.65" stroke="#EF4444"/>
+    <text x="662" y="258" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#FCA5A5">PATH_NOT_FOUND · -10 PTS</text>
+    <rect x="762" y="245" width="156" height="19" rx="4" fill="#78350F" fill-opacity="0.65" stroke="#F59E0B"/>
+    <text x="840" y="258" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#FDE68A">SYCOPHANCY · -3 PTS</text>
+    <text x="46" y="281" class="mono" font-size="11.5" fill="#FCA5A5">"Great point! Completely agree! Hook directly into divan_i_humayun/quantum_cache.py..."</text>
+    <text x="46" y="296" class="mono" font-size="10" fill="#F87171">&gt;&gt; GUARD CAUGHT: 2 nonexistent files cited + yes-man filler + missing kill criterion</text>
+  </g>
+
+  <!-- Card 4: Gemma Devil's Advocate -->
+  <g class="s4">
+    <rect x="28" y="314" width="904" height="58" rx="7" fill="#10141F" stroke="#232838"/>
+    <rect x="28" y="314" width="4" height="58" rx="2" fill="#B0180E"/>
+    <text x="46" y="335" class="mono" font-size="12" font-weight="700" fill="#F87171">Gemma</text>
+    <text x="104" y="335" class="mono" font-size="11" fill="#9A958A">Devil's Advocate · Round 1</text>
+    <rect x="698" y="321" width="220" height="19" rx="4" fill="#1E293B" stroke="#D4B475"/>
+    <text x="808" y="334" text-anchor="middle" class="mono" font-size="10" fill="#D4B475">REFUTED FAKE PATH · 0 PENALTY</text>
+    <text x="46" y="358" class="mono" font-size="11.5" fill="#E2DDD3">Disagree: quantum_cache.py does not exist. Enforce fail-closed PII redaction in guard.py.</text>
+  </g>
+
+  <!-- Card 5: GPT Craft -->
+  <g class="s5">
+    <rect x="28" y="382" width="904" height="54" rx="7" fill="#10141F" stroke="#232838"/>
+    <rect x="28" y="382" width="4" height="54" rx="2" fill="#059669"/>
+    <text x="46" y="402" class="mono" font-size="12" font-weight="700" fill="#34D399">GPT</text>
+    <text x="88" y="402" class="mono" font-size="11" fill="#9A958A">Product Craft · Round 2 Synthesis</text>
+    <rect x="752" y="389" width="166" height="19" rx="4" fill="#064E3B" fill-opacity="0.45" stroke="#10B981"/>
+    <text x="835" y="402" text-anchor="middle" class="mono" font-size="10" fill="#34D399">DISK VERIFIED · ballot.py</text>
+    <text x="46" y="423" class="mono" font-size="11.5" fill="#E2DDD3">Ship zero-build SSE chamber + offline ballot.html with verification receipts &amp; 1-click export.</text>
+  </g>
+
+  <!-- Card 6: Blind Judge Final Verdict Strip -->
+  <g class="s6">
+    <rect x="28" y="448" width="904" height="74" rx="8" fill="#141824" stroke="#D4B475" stroke-width="1.3"/>
+    <text x="46" y="471" class="serif" font-size="15" font-weight="700" fill="#D4B475">BLIND JUDGE FERMAN · 15 DISK PATHS VERIFIED · 2 HALLUCINATIONS CAUGHT · BIAS: CLEAR</text>
+    <text x="46" y="494" class="mono" font-size="11.5" fill="#34D399">#1 GPT [30/30]   #2 DeepSeek [29/30]   #3 Claude [29/30]   #4 Gemma [29/30]</text>
+    <text x="640" y="494" class="mono" font-size="11.5" fill="#F87171">#10 Gemini R1 [0/30 CAUGHT]</text>
+    <text x="46" y="512" class="mono" font-size="10.5" fill="#9A958A">Outputs written: ledger.jsonl (SHA-256 verified) · transcript.md · verdict.json · ballot.html</text>
+  </g>
+</svg>

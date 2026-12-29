@@ -1,0 +1,38 @@
+name: Divan PR Trial (Manual / Reusable Template)
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "PR or architecture question for the Imperial Council"
+        required: true
+        default: "Audit this pull request for silent failure modes, bloated abstractions, and missing tests"
+      protocol:
+        description: "Council protocol"
+        required: true
+        default: "red_team"
+
+jobs:
+  divan-trial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install divan-i-humayun
+        run: python -m pip install --no-deps .
+      - name: Convene Council & Upload Interactive Ballot Artifact
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          divan demo --out divan_pr_report --rounds 2 --repo-root . --topic "${{ github.event.inputs.topic }}"
+          divan verify divan_pr_report
+      - name: Upload Interactive Decision Ballot
+        uses: actions/upload-artifact@v4
+        with:
+          name: divan-decision-ballot
+          path: |
+            divan_pr_report/ballot.html
+            divan_pr_report/verdict.json
+            divan_pr_report/transcript.md
