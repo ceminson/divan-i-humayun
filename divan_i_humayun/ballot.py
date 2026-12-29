@@ -10,6 +10,30 @@ from typing import Any, Dict, List, Optional
 
 from .ledger import SessionLedger
 
+# Single vermilion calligraphy diamond drop (et.NK geometry)
+_INK_DROP_SVG = (
+    '<svg class="ink-drop" viewBox="0 0 100 89.3" aria-hidden="true">'
+    '<path d="M100.0 36.8 42.1 0.0 0.0 52.5 57.9 89.3Z"/>'
+    "</svg>"
+)
+
+# Tapered reed-pen brush divider (organic varying stroke, zero ruler lines)
+_BRUSH_DIVIDER_SVG = (
+    '<svg class="brush-rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true">'
+    '<path d="M0 5.4 Q120 2.1 260 4.3 T540 3.7 T820 4.6 Q930 5.0 1000 5.2 '
+    'Q920 6.1 810 6.8 T530 6.4 T250 7.1 Q110 6.5 0 5.4 Z"/>'
+    "</svg>"
+)
+
+# Subtle flowing ink water & mist horizon strokes behind the hero header (zero hard box clip)
+_HORIZON_WAVE_SVG = (
+    '<svg class="ink-horizon" viewBox="0 0 920 34" preserveAspectRatio="none" aria-hidden="true">'
+    '<path class="ripple" d="M0 16 Q170 6 350 15 T710 12 Q820 17 920 11"/>'
+    '<path class="ripple soft" d="M30 24 Q240 16 460 23 T890 20"/>'
+    '<path class="ripple faint" d="M80 30 Q340 25 600 30 T840 28"/>'
+    "</svg>"
+)
+
 
 def _render_md_inline(text: str) -> str:
     esc = html.escape(text)
@@ -20,7 +44,7 @@ def _render_md_inline(text: str) -> str:
 
 
 def render_ballot_html(ledger: SessionLedger, verdict: Optional[Dict[str, Any]] = None) -> str:
-    """Build a self-contained Obsidian/Ahar interactive HTML decision ballot with localStorage."""
+    """Build a self-contained Emanet Single-Ink (Ahar / Gece) interactive HTML decision ballot."""
     meta = ledger.metadata()
     if verdict is None:
         v_events = [e["data"] for e in ledger.events() if e["type"] == "verdict"]
@@ -28,72 +52,76 @@ def render_ballot_html(ledger: SessionLedger, verdict: Optional[Dict[str, Any]] 
 
     ok_chain, event_count, _ = ledger.verify_chain()
     proposals: List[Dict[str, Any]] = list(verdict.get("proposals", []))
-    topic = str(meta.get("topic", "Imperial Council Deliberation"))
-    title = str(meta.get("title", "Divan-i Humayun"))
+    topic = str(meta.get("topic", "Imperial Council Deliberation")).rstrip(".")
+    title = str(meta.get("title", "Divan-i Humayun")).rstrip(".")
     protocol = str(meta.get("protocol", "golden_idea"))
     storage_key = f"divan_ballot_{ledger.session_dir.name}"
 
     toc_items = []
-    cards = []
+    folios = []
     for rank, p in enumerate(proposals, 1):
         pid = html.escape(str(p.get("id", f"D-{rank:02d}")))
         ptitle = html.escape(str(p.get("title", "")))
         seat = html.escape(str(p.get("seat", "")))
         speaker = html.escape(str(p.get("speaker", "")))
         model = html.escape(str(p.get("model", "")))
-        color = html.escape(str(p.get("color", "#B0180E")))
         score = int(p.get("total_score", 0))
         rubric = p.get("rubric") or {}
         penalties = p.get("penalties") or []
         checks = p.get("disk_checks") or []
         rnd = int(p.get("round", 1))
-
-        toc_items.append(
-            f'<a class="toc-link" href="#card-{pid}">'
-            f'<span class="toc-id">{pid}</span>'
-            f'<span class="toc-score">{score}/30</span>'
-            f'<span class="toc-title">{ptitle[:46]}</span></a>'
+        has_fault = bool(penalties) or any(
+            str(ck.get("status", "")) not in {"VERIFIED_ON_DISK", "REFUTED_MISSING_PATH", "OUTPUT_ARTIFACT"}
+            for ck in checks
         )
 
-        pills = []
+        toc_cls = "toc-link toc-fault" if has_fault else "toc-link"
+        toc_items.append(
+            f'<a class="{toc_cls}" href="#card-{pid}">'
+            f'<span class="toc-id">{pid}</span>'
+            f'<span class="toc-score">{score}/30</span>'
+            f'<span class="toc-title">{ptitle[:44]}</span></a>'
+        )
+
+        marks = []
         for ck in checks:
             ref = html.escape(str(ck.get("ref", "")))
             st = str(ck.get("status", ""))
             if st == "VERIFIED_ON_DISK":
-                pills.append(f'<span class="pill pill-ok">DISK VERIFIED · {ref}</span>')
+                marks.append(f'<span class="mark mark-ok">&#9670; DISK VERIFIED · {ref}</span>')
             elif st == "REFUTED_MISSING_PATH":
-                pills.append(f'<span class="pill pill-meta">REFUTED FAKE PATH · {ref}</span>')
+                marks.append(f'<span class="mark mark-meta">&#9671; REFUTED FAKE PATH · {ref}</span>')
             elif st == "OUTPUT_ARTIFACT":
-                pills.append(f'<span class="pill pill-meta">OUTPUT ARTIFACT · {ref}</span>')
+                marks.append(f'<span class="mark mark-meta">&#9671; OUTPUT ARTIFACT · {ref}</span>')
             else:
-                pills.append(f'<span class="pill pill-fail">HALLUCINATED PATH · {ref}</span>')
+                marks.append(f'<span class="mark mark-surh">&#9670; HALLUCINATED PATH · {ref}</span>')
         for pen in penalties:
-            pills.append(f'<span class="pill pill-warn">{html.escape(str(pen))}</span>')
+            marks.append(f'<span class="mark mark-surh">&#9670; {html.escape(str(pen))}</span>')
         if p.get("has_kill_criterion"):
-            pills.append('<span class="pill pill-meta">KILL CRITERION SET</span>')
+            marks.append('<span class="mark mark-meta">&#9671; Kill criterion set</span>')
 
-        pill_html = "".join(pills) if pills else '<span class="pill pill-meta">NO FILE PATHS CITED</span>'
+        mark_html = "".join(marks) if marks else '<span class="mark mark-meta">&#9671; No file paths cited</span>'
         raw_excerpt = str(p.get("excerpt", "")).strip()
         ex_lines = raw_excerpt.splitlines()
         if len(ex_lines) > 1 and re.sub(r"[#*_`]+", "", ex_lines[0]).strip() == str(p.get("title", "")).strip():
             raw_excerpt = "\n".join(ex_lines[1:]).strip()
         body_html = _render_md_inline(raw_excerpt)
-        score_cls = "score-high" if score >= 24 else ("score-mid" if score >= 16 else "score-low")
+        folio_cls = "card folio-fault" if has_fault else "card"
+        score_cls = "score-surh" if has_fault or score < 16 else "score-ink"
 
-        cards.append(
+        folios.append(
             f"""
-            <article class="card" id="card-{pid}" data-id="{pid}" style="--accent:{color}">
+            <article class="{folio_cls}" id="card-{pid}" data-id="{pid}">
               <div class="card-top">
                 <label class="pick">
                   <input type="checkbox" class="pick-box" data-id="{pid}" data-title="{ptitle}" data-score="{score}" data-speaker="{speaker}">
-                  <span class="pick-mark"></span>
                   <span class="card-id">#{rank} · {pid}</span>
                 </label>
-                <span class="seat-tag">{seat} · {speaker} ({model}) · R{rnd}</span>
+                <span class="seat-tag">{seat} · {speaker} <em>({model})</em> · Round {rnd}</span>
                 <span class="score-badge {score_cls}">{score} / 30</span>
               </div>
               <h3 class="card-title">{ptitle}</h3>
-              <div class="pill-row">{pill_html}</div>
+              <div class="mark-row">{mark_html}</div>
               <div class="card-body">{body_html}</div>
               <div class="rubric-bar">
                 <span>Impact <b>{rubric.get('impact_10', 0)}/10</b></span>
@@ -103,6 +131,7 @@ def render_ballot_html(ledger: SessionLedger, verdict: Optional[Dict[str, Any]] 
                 <span>Disk <b>{rubric.get('grounding_5', 0)}/5</b></span>
                 <span>Penalty <b>-{rubric.get('penalty', 0)}</b></span>
               </div>
+              {_BRUSH_DIVIDER_SVG}
             </article>
             """
         )
@@ -113,16 +142,16 @@ def render_ballot_html(ledger: SessionLedger, verdict: Optional[Dict[str, Any]] 
         rows = []
         for item in carryover["items"]:
             st = html.escape(str(item.get("status", "")))
-            cls = "pill-ok" if st == "ADDRESSED" else "pill-fail"
+            cls = "mark-ok" if st == "ADDRESSED" else "mark-surh"
             rows.append(
                 f"<tr><td><code>{html.escape(str(item.get('id','')))}</code></td>"
                 f"<td>{html.escape(str(item.get('title','')))}</td>"
                 f"<td>{item.get('prev_score',0)}/30</td>"
-                f"<td><span class='pill {cls}'>{st}</span></td></tr>"
+                f"<td><span class='mark {cls}'>{st}</span></td></tr>"
             )
         carry_html = (
             '<section class="carryover" id="carryover"><h2>Cross-Session Accountability Diff '
-            f'(vs {html.escape(str(carryover.get("prev_session","")))})</h2>'
+            f'<em>(vs {html.escape(str(carryover.get("prev_session","")))})</em></h2>'
             "<table><thead><tr><th>ID</th><th>Previous Proposal</th><th>Prev Score</th><th>Status</th></tr></thead>"
             f"<tbody>{''.join(rows)}</tbody></table></section>"
         )
@@ -130,152 +159,220 @@ def render_ballot_html(ledger: SessionLedger, verdict: Optional[Dict[str, Any]] 
     bias_banner = ""
     if verdict.get("same_family_bias_warning"):
         bias_banner = (
-            '<div class="bias-alert">SAME-FAMILY BIAS WARNING: The blind judge shares a vendor family '
-            "with the #1 ranked councilor. Inspect scores carefully.</div>"
+            '<div class="bias-alert">Same-family bias marginalia: the blind judge shares a vendor family '
+            "with the top-ranked councilor. Inspect scores carefully.</div>"
         )
 
-    chain_label = f"SHA-256 CHAIN VERIFIED ({event_count} events)" if ok_chain else "CHAIN INTEGRITY WARNING"
+    chain_label = f"SHA-256 chain verified · {event_count} events" if ok_chain else "Chain integrity warning"
     verified_total = int(verdict.get("total_verified_paths", 0))
     halluc_total = int(verdict.get("total_hallucinated_paths", 0))
     storage_json = json.dumps(storage_key)
 
     return f"""<!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)} · Imperial Decision Ballot</title>
 <style>
   :root {{
-    --bg: #080A0F; --surface: #10131C; --surface2: #161A26; --border: #232838;
-    --ink: #EDE7DC; --muted: #9A958A; --crimson: #C93026; --emerald: #10B981;
-    --amber: #D97706; --gold: #D4B475;
-    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --bg: #EEE4CE;
+    --surface: #F7F0E0;
+    --wash: rgba(33, 27, 22, 0.045);
+    --ink: #211B16;
+    --soluk: #54473D;
+    --surh: #B0180E;
+    --rule: rgba(33, 27, 22, 0.22);
+    --wave-mist: rgba(33, 27, 22, 0.06);
+    --wave-water: rgba(33, 27, 22, 0.11);
+    --serif: 'EB Garamond', Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }}
-  [data-theme="light"] {{
-    --bg: #F3EBDC; --surface: #FAF6ED; --surface2: #EEE4CE; --border: #D5C8B0;
-    --ink: #1B1612; --muted: #665B4E; --crimson: #B0180E; --emerald: #047857;
-    --amber: #B45309; --gold: #8C6A2E;
+  [data-theme="dark"] {{
+    --bg: #090A0D;
+    --surface: #111216;
+    --wash: rgba(244, 239, 227, 0.045);
+    --ink: #F4EFE3;
+    --soluk: rgba(244, 239, 227, 0.72);
+    --surh: #D92B1C;
+    --rule: rgba(244, 239, 227, 0.18);
+    --wave-mist: rgba(244, 239, 227, 0.05);
+    --wave-water: rgba(244, 239, 227, 0.09);
   }}
   * {{ box-sizing: border-box; }}
-  body {{ margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; }}
-  .layout {{ display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }}
+  body {{
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.52;
+    font-variant-numeric: lining-nums;
+    -webkit-font-smoothing: antialiased;
+  }}
+  .layout {{ display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }}
   aside {{
-    position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 24px 18px;
-    background: var(--surface); border-right: 1px solid var(--border);
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    padding: 32px 22px 48px;
+    background: var(--surface);
   }}
-  .brand {{ font-family: var(--serif); font-size: 1.25rem; letter-spacing: .04em; margin: 0 0 4px; }}
-  .sub {{ font-family: var(--mono); font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .09em; }}
-  .toc {{ margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }}
+  .brand {{
+    font-size: 1.48rem; font-weight: 500; letter-spacing: -0.015em;
+    margin: 0 0 2px; line-height: 1.1;
+  }}
+  .ink-drop {{
+    display: inline-block; width: .20em; height: .18em;
+    margin-left: .09em; fill: var(--surh); vertical-align: baseline;
+  }}
+  .sub {{
+    font-style: italic; font-size: .95rem; color: var(--soluk);
+    margin-bottom: 14px;
+  }}
+  .brush-rule {{
+    display: block; width: 100%; height: 6px; fill: var(--ink); opacity: 0.24;
+    margin: 14px 0 0;
+  }}
+  .toc {{ margin-top: 14px; display: flex; flex-direction: column; gap: 4px; }}
   .toc-link {{
-    display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: center;
-    padding: 8px 10px; border-radius: 6px; text-decoration: none; color: var(--ink);
-    background: var(--surface2); border: 1px solid transparent; font-size: .8rem;
+    display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: baseline;
+    padding: 6px 8px; text-decoration: none; color: var(--ink);
+    font-size: .94rem; transition: background .18s ease;
   }}
-  .toc-link:hover {{ border-color: var(--crimson); }}
-  .toc-id {{ font-family: var(--mono); color: var(--gold); font-weight: 600; }}
-  .toc-score {{ font-family: var(--mono); font-size: .74rem; color: var(--muted); }}
-  .toc-title {{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-  main {{ padding: 28px 36px 96px; max-width: 980px; }}
+  .toc-link:hover {{ background: var(--wash); }}
+  .toc-id {{ font-weight: 600; }}
+  .toc-score {{ font-style: italic; font-size: .88rem; color: var(--soluk); }}
+  .toc-fault .toc-score {{ color: var(--surh); }}
+  .toc-title {{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--soluk); }}
+
+  main {{ padding: 34px 48px 110px; max-width: 960px; }}
   header.hero {{
-    padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    position: relative;
+    padding: 4px 0 36px; margin-bottom: 18px;
   }}
-  .eyebrow {{ font-family: var(--mono); font-size: .74rem; color: var(--crimson); letter-spacing: .12em; text-transform: uppercase; }}
-  h1 {{ font-family: var(--serif); font-size: 2rem; font-weight: 500; margin: 6px 0 10px; line-height: 1.2; }}
-  .kpis {{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }}
-  .kpi {{
-    font-family: var(--mono); font-size: .75rem; padding: 6px 10px; border-radius: 5px;
-    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  .ink-horizon {{
+    position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 30px;
+    pointer-events: none; z-index: 0;
   }}
-  .kpi b {{ color: var(--ink); }}
-  .kpi-ok b {{ color: var(--emerald); }}
-  .kpi-fail b {{ color: var(--crimson); }}
+  .ink-horizon .ripple {{ fill: none; stroke: var(--ink); stroke-width: 1.05; opacity: .24; }}
+  .ink-horizon .ripple.soft {{ stroke-width: .8; opacity: .14; }}
+  .ink-horizon .ripple.faint {{ stroke-width: .65; opacity: .08; }}
+  header.hero > * {{ position: relative; z-index: 1; }}
+  .eyebrow {{
+    font-style: italic; font-size: 1rem; color: var(--soluk);
+  }}
+  h1 {{
+    font-size: 2.35rem; font-weight: 500; letter-spacing: -0.02em;
+    margin: 6px 0 12px; line-height: 1.08; text-wrap: balance;
+  }}
+  .kpis {{
+    display: flex; flex-wrap: wrap; gap: 22px; margin-top: 12px;
+    font-size: .96rem; color: var(--soluk);
+  }}
+  .kpi b {{ color: var(--ink); font-weight: 600; }}
+  .kpi-fail b {{ color: var(--surh); }}
   .bias-alert {{
-    margin: 0 0 18px; padding: 12px 16px; border-radius: 6px; font-family: var(--mono); font-size: .8rem;
-    background: rgba(201,48,38,.14); border: 1px solid var(--crimson); color: var(--ink);
+    margin: 0 0 20px; padding: 10px 0 10px 16px;
+    border-left: 2.5px solid var(--surh); font-style: italic; color: var(--surh);
   }}
+
   .card {{
-    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
-    border-radius: 8px; padding: 18px 20px; margin-bottom: 16px; scroll-margin-top: 24px;
-    transition: border-color .15s ease, transform .15s ease;
+    padding: 18px 0 6px; margin-bottom: 10px; scroll-margin-top: 24px;
+    transition: background .18s ease;
   }}
-  .card.selected {{ border-color: var(--emerald); box-shadow: 0 0 0 1px var(--emerald); }}
-  .card-top {{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }}
-  .pick {{ display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-family: var(--mono); font-size: .82rem; font-weight: 700; }}
-  .pick input {{ width: 17px; height: 17px; accent-color: var(--emerald); cursor: pointer; }}
-  .seat-tag {{ font-family: var(--mono); font-size: .74rem; color: var(--muted); }}
-  .score-badge {{
-    margin-left: auto; font-family: var(--mono); font-weight: 700; font-size: .85rem;
-    padding: 4px 10px; border-radius: 999px;
+  .card.selected {{ background: var(--wash); padding-left: 16px; padding-right: 16px; }}
+  .card.folio-fault {{ padding-left: 16px; border-left: 2px solid var(--surh); }}
+  .card-top {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-bottom: 6px; }}
+  .pick {{
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    font-weight: 600; font-size: .98rem;
   }}
-  .score-high {{ background: rgba(16,185,129,.16); color: var(--emerald); border: 1px solid var(--emerald); }}
-  .score-mid {{ background: rgba(217,119,6,.16); color: var(--amber); border: 1px solid var(--amber); }}
-  .score-low {{ background: rgba(201,48,38,.16); color: var(--crimson); border: 1px solid var(--crimson); }}
-  .card-title {{ font-family: var(--serif); font-size: 1.18rem; margin: 0 0 10px; font-weight: 600; }}
-  .pill-row {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }}
-  .pill {{ font-family: var(--mono); font-size: .7rem; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border); }}
-  .pill-ok {{ background: rgba(16,185,129,.12); border-color: var(--emerald); color: var(--emerald); }}
-  .pill-fail {{ background: rgba(201,48,38,.15); border-color: var(--crimson); color: var(--crimson); font-weight: 700; }}
-  .pill-warn {{ background: rgba(217,119,6,.14); border-color: var(--amber); color: var(--amber); }}
-  .pill-meta {{ background: var(--surface2); color: var(--muted); }}
-  .card-body {{ font-size: .92rem; color: var(--ink); }}
-  .card-body code {{ font-family: var(--mono); font-size: .82rem; background: var(--surface2); padding: 1px 5px; border-radius: 4px; }}
+  .pick input {{ width: 15px; height: 15px; accent-color: var(--ink); cursor: pointer; }}
+  .seat-tag {{ font-size: .95rem; color: var(--soluk); }}
+  .score-badge {{ margin-left: auto; font-size: 1.12rem; font-weight: 600; }}
+  .score-ink {{ color: var(--ink); }}
+  .score-surh {{ color: var(--surh); }}
+  .card-title {{
+    font-size: 1.38rem; font-weight: 500; letter-spacing: -0.012em;
+    margin: 2px 0 8px; line-height: 1.2;
+  }}
+  .mark-row {{ display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }}
+  .mark {{ font-size: .88rem; color: var(--soluk); }}
+  .mark-ok {{ color: var(--ink); font-weight: 500; }}
+  .mark-surh {{ color: var(--surh); font-weight: 600; }}
+  .mark-meta {{ font-style: italic; color: var(--soluk); }}
+  .card-body {{ font-size: 1.03rem; color: var(--ink); max-width: 78ch; }}
+  .card-body code {{
+    font-family: var(--mono); font-size: .78em;
+    background: var(--wash); padding: 1px 5px;
+  }}
   .rubric-bar {{
-    display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; padding-top: 10px;
-    border-top: 1px dashed var(--border); font-family: var(--mono); font-size: .73rem; color: var(--muted);
+    display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px;
+    font-size: .90rem; font-style: italic; color: var(--soluk);
   }}
-  .rubric-bar b {{ color: var(--ink); }}
+  .rubric-bar b {{ color: var(--ink); font-style: normal; font-weight: 600; }}
+
   .dock {{
-    position: fixed; bottom: 18px; right: 24px; display: flex; align-items: center; gap: 10px;
-    background: var(--surface); border: 1px solid var(--border); padding: 10px 14px; border-radius: 10px;
-    box-shadow: 0 14px 40px rgba(0,0,0,.45); z-index: 50;
+    position: fixed; top: 18px; right: 28px; display: flex; align-items: center; gap: 12px;
+    background: var(--surface); padding: 7px 14px;
+    border-bottom: 1px solid var(--rule); z-index: 50;
   }}
   .dock button {{
-    font-family: var(--mono); font-size: .78rem; padding: 8px 12px; border-radius: 6px; cursor: pointer;
-    border: 1px solid var(--border); background: var(--surface2); color: var(--ink);
+    font-family: var(--serif); font-size: .90rem; padding: 4px 12px; cursor: pointer;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink);
   }}
-  .dock button.primary {{ background: var(--crimson); border-color: var(--crimson); color: #fff; font-weight: 700; }}
-  .dock .count {{ font-family: var(--mono); font-size: .8rem; color: var(--gold); padding-right: 4px; }}
-  .carryover {{ margin-top: 28px; }}
-  .carryover table {{ width: 100%; border-collapse: collapse; font-size: .84rem; }}
-  .carryover th, .carryover td {{ text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }}
-  @media (max-width: 860px) {{ .layout {{ grid-template-columns: 1fr; }} aside {{ position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }} main {{ padding: 20px 16px 96px; }} }}
+  .dock button.primary {{ background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 500; }}
+  .dock .count {{ font-style: italic; font-size: .90rem; color: var(--soluk); }}
+
+  .carryover {{ margin-top: 32px; }}
+  .carryover h2 {{ font-size: 1.45rem; font-weight: 500; margin: 0 0 10px; }}
+  .carryover table {{ width: 100%; border-collapse: collapse; font-size: .96rem; }}
+  .carryover th {{
+    text-align: left; font-weight: 400; font-style: italic; color: var(--soluk);
+    border-bottom: 1px solid var(--ink); padding: 6px 10px 6px 0;
+  }}
+  .carryover td {{ text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); }}
+
+  @media (max-width: 860px) {{
+    .layout {{ grid-template-columns: 1fr; }}
+    aside {{ position: static; height: auto; padding: 24px 20px; }}
+    main {{ padding: 24px 20px 96px; }}
+  }}
   @media print {{
     aside, .dock {{ display: none !important; }}
     .layout {{ display: block; }}
-    body {{ background: #fff; color: #111; }}
-    .card {{ break-inside: avoid; border: 1px solid #bbb; }}
+    body {{ background: #EEE4CE; color: #211B16; }}
+    .card {{ break-inside: avoid; }}
   }}
 </style>
 </head>
 <body>
 <div class="layout">
   <aside>
-    <p class="brand">{html.escape(title)}</p>
+    <p class="brand">{html.escape(title)}{_INK_DROP_SVG}</p>
     <div class="sub">Imperial Decision Ballot</div>
+    {_BRUSH_DIVIDER_SVG}
     <nav class="toc">{''.join(toc_items)}</nav>
   </aside>
   <main>
     <header class="hero">
-      <div class="eyebrow">DIVAN-I HUMAYUN · PROTOCOL: {html.escape(protocol)}</div>
-      <h1>{html.escape(topic)}</h1>
+      <div class="eyebrow">Divan-i Humayun · Protocol: {html.escape(protocol)}</div>
+      <h1>{html.escape(topic)}{_INK_DROP_SVG}</h1>
       <div class="kpis">
-        <span class="kpi">Proposals: <b>{len(proposals)}</b></span>
-        <span class="kpi kpi-ok">Disk Verified: <b>{verified_total}</b></span>
-        <span class="kpi kpi-fail">Hallucinations Caught: <b>{halluc_total}</b></span>
-        <span class="kpi">{html.escape(chain_label)}</span>
+        <span class="kpi">Proposals <b>{len(proposals)}</b></span>
+        <span class="kpi">Disk Verified <b>{verified_total}</b></span>
+        <span class="kpi kpi-fail">Hallucinations Caught <b>{halluc_total}</b></span>
+        <span class="kpi"><em>{html.escape(chain_label)}</em></span>
       </div>
+      {_HORIZON_WAVE_SVG}
     </header>
     {bias_banner}
-    {''.join(cards)}
+    {''.join(folios)}
     {carry_html}
   </main>
 </div>
 <div class="dock">
   <span class="count" id="selCount">0 / {len(proposals)} selected</span>
-  <button type="button" id="themeBtn">Ahar / Obsidian</button>
+  <button type="button" id="themeBtn">Ahar / Gece</button>
   <button type="button" class="primary" id="copyBtn">Copy Selected Markdown</button>
 </div>
 <script>
@@ -327,7 +424,7 @@ def render_ballot_html(ledger: SessionLedger, verdict: Optional[Dict[str, Any]] 
   }}
   function flash() {{
     const btn = document.getElementById('copyBtn');
-    const old = btn.textContent; btn.textContent = 'Copied!';
+    const old = btn.textContent; btn.textContent = 'Copied';
     setTimeout(() => {{ btn.textContent = old; }}, 1400);
   }}
 }})();

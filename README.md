@@ -3,12 +3,16 @@
 > **Five frontier models enter one table. Every model must dismantle a rival's weakest claim. A blind judge verifies every cited file path against real disk. Yes-men get fined.**
 
 [![CI](https://github.com/ceminson/divan-i-humayun/actions/workflows/ci.yml/badge.svg)](https://github.com/ceminson/divan-i-humayun/actions/workflows/ci.yml)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-0F172A?style=flat)](pyproject.toml)
-[![Zero Dependencies](https://img.shields.io/badge/runtime%20deps-0%20(pure%20stdlib)-10B981?style=flat)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-D4B475?style=flat)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-211B16?style=flat)](pyproject.toml)
+[![Zero Dependencies](https://img.shields.io/badge/runtime%20deps-0%20(pure%20stdlib)-54473D?style=flat)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-B0180E?style=flat)](LICENSE)
 
 <p align="center">
-  <img src="assets/council-fight-demo.svg" alt="Divan-i Humayun 5-Model Adversarial Council Live Demo" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/council-fight-demo-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/council-fight-demo.svg" />
+    <img src="assets/council-fight-demo.svg" alt="Divan-i Humayun 5-Model Adversarial Council Live Demo" width="100%" />
+  </picture>
 </p>
 
 Named after the Ottoman Imperial Council (*Divan-i Humayun*) where rival viziers debated state affairs under strict procedural record-keeping, **`divan-i-humayun`** is a **zero-dependency Python 3.9+ CLI** that turns multi-LLM brainstorming from a polite echo chamber into a **verifiable adversarial trial**.
@@ -57,10 +61,14 @@ In under 1 second, `divan demo` will:
 
 ## Real Output: Single-File Interactive Decision Ballot (`ballot.html`)
 
-Zero CDN. Works directly over `file://`, remembers your approvals in `localStorage`, toggles Obsidian Dark / Ahar Light, exports selected items to Markdown in one click, and prints cleanly to A4 PDF.
+Zero CDN. Works directly over `file://`, remembers your approvals in `localStorage`, toggles Ahar Parchment / Gece Ink, exports selected items to Markdown in one click, and prints cleanly to A4 PDF.
 
 <p align="center">
-  <img src="assets/ballot-preview.png" alt="Divan-i Humayun Interactive Decision Ballot HTML Preview" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/ballot-preview-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/ballot-preview.png" />
+    <img src="assets/ballot-preview.png" alt="Divan-i Humayun Interactive Decision Ballot HTML Preview" width="100%" />
+  </picture>
 </p>
 
 ---

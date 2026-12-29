@@ -6,89 +6,107 @@ import html
 import json
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from typing import Any, Dict
 
 from .ledger import SessionLedger
 
+_INK_DROP_SVG = (
+    '<svg class="ink-drop" viewBox="0 0 100 89.3" aria-hidden="true">'
+    '<path d="M100.0 36.8 42.1 0.0 0.0 52.5 57.9 89.3Z"/>'
+    "</svg>"
+)
+
 
 def render_spectator_html(ledger: SessionLedger, live: bool = True) -> str:
-    """Render live SSE spectator UI (or static standalone snapshot when live=False)."""
+    """Render live SSE spectator UI in Emanet Single-Ink (Ahar / Gece)."""
     meta = ledger.metadata()
-    title = html.escape(str(meta.get("title", "Divan-i Humayun")))
-    topic = html.escape(str(meta.get("topic", "Imperial Council Session")))
+    title = html.escape(str(meta.get("title", "Divan-i Humayun")).rstrip("."))
+    topic = html.escape(str(meta.get("topic", "Imperial Council Session")).rstrip("."))
     initial_events = json.dumps(ledger.events(), ensure_ascii=False)
     live_js = "true" if live else "false"
     return f"""<!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · Live Chamber</title>
 <style>
   :root {{
-    --bg:#07090E; --panel:#10141F; --border:#23293B; --ink:#EEE7DA; --muted:#959086;
-    --crimson:#C93026; --emerald:#10B981; --gold:#D4B475;
-    --serif: Georgia, serif; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --bg:#EEE4CE; --panel:#F7F0E0; --rule:rgba(33,27,22,0.18); --ink:#211B16;
+    --soluk:#54473D; --surh:#B0180E;
+    --serif: 'EB Garamond', Georgia, 'Iowan Old Style', serif;
   }}
-  [data-theme="light"] {{
-    --bg:#F3EBDC; --panel:#FAF6ED; --border:#D5C8B0; --ink:#1B1612; --muted:#665B4E;
-    --crimson:#B0180E; --emerald:#047857; --gold:#8C6A2E;
+  [data-theme="dark"] {{
+    --bg:#090A0D; --panel:#111216; --rule:rgba(244,239,227,0.16); --ink:#F4EFE3;
+    --soluk:rgba(244,239,227,0.70); --surh:#D92B1C;
   }}
   * {{ box-sizing: border-box; }}
-  body {{ margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); }}
-  .topbar {{
-    position: sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; align-items:center; gap:12px;
-    padding:12px 24px; background:var(--panel); border-bottom:1px solid var(--border);
+  body {{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--serif); font-size:18px; line-height:1.55;
+    font-variant-numeric: lining-nums;
   }}
-  .dot {{ width:10px; height:10px; border-radius:50%; background:var(--emerald); box-shadow:0 0 12px var(--emerald); animation:pulse 1.6s infinite; }}
-  @keyframes pulse {{ 0%,100%{{opacity:1;transform:scale(1)}} 50%{{opacity:.35;transform:scale(.82)}} }}
-  .brand {{ font-family:var(--serif); font-size:1.1rem; font-weight:600; }}
-  .status {{ font-family:var(--mono); font-size:.78rem; color:var(--muted); }}
+  .topbar {{
+    position: sticky; top:0; z-index:20; display:flex; flex-wrap:wrap; align-items:center; gap:14px;
+    padding:14px 28px; background:var(--panel); border-bottom:1px solid var(--rule);
+  }}
+  .ink-drop {{
+    display:inline-block; width:.22em; height:.20em; margin-left:.08em; fill:var(--surh);
+    vertical-align:baseline;
+  }}
+  .pulse-drop {{ width:10px; height:9px; fill:var(--surh); animation:pulse 2.2s ease-in-out infinite; }}
+  @keyframes pulse {{ 0%,100%{{opacity:1}} 50%{{opacity:.28}} }}
+  .brand {{ font-size:1.25rem; font-weight:500; letter-spacing:-0.015em; }}
+  .status {{ font-style:italic; font-size:.95rem; color:var(--soluk); }}
   .actions {{ margin-left:auto; display:flex; gap:8px; }}
   button {{
-    font-family:var(--mono); font-size:.76rem; padding:6px 10px; border-radius:6px; cursor:pointer;
-    border:1px solid var(--border); background:var(--bg); color:var(--ink);
+    font-family:var(--serif); font-size:.95rem; padding:6px 14px; cursor:pointer;
+    border:1px solid var(--rule); background:transparent; color:var(--ink);
   }}
-  main {{ max-width:900px; margin:24px auto 90px; padding:0 18px; }}
-  h1 {{ font-family:var(--serif); font-size:1.75rem; font-weight:500; margin:0 0 16px; }}
-  h2.rnd {{ font-family:var(--mono); font-size:.82rem; color:var(--gold); text-transform:uppercase; letter-spacing:.12em; margin:24px 0 12px; border-bottom:1px solid var(--border); padding-bottom:6px; }}
+  main {{ max-width:860px; margin:34px auto 110px; padding:0 24px; }}
+  h1 {{ font-size:2.1rem; font-weight:500; letter-spacing:-0.02em; margin:0 0 22px; line-height:1.12; }}
+  h2.rnd {{
+    font-size:1.05rem; font-style:italic; font-weight:400; color:var(--soluk);
+    margin:28px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--rule);
+  }}
   .card {{
-    background:var(--panel); border:1px solid var(--border); border-left:4px solid var(--accent,#888);
-    border-radius:8px; padding:14px 18px; margin-bottom:12px;
+    padding:16px 0; margin-bottom:6px; border-bottom:1px solid var(--rule);
   }}
-  .meta {{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-family:var(--mono); font-size:.75rem; color:var(--muted); margin-bottom:8px; }}
-  .meta b {{ color:var(--ink); font-size:.84rem; }}
-  .flag {{ padding:2px 6px; border-radius:4px; background:rgba(201,48,38,.16); color:var(--crimson); border:1px solid var(--crimson); font-size:.68rem; }}
-  .body {{ font-size:.93rem; line-height:1.58; white-space:pre-wrap; }}
+  .card.flagged {{ padding-left:16px; border-left:2px solid var(--surh); }}
+  .meta {{
+    display:flex; flex-wrap:wrap; gap:10px; align-items:baseline;
+    font-size:.92rem; color:var(--soluk); margin-bottom:6px;
+  }}
+  .meta b {{ color:var(--ink); font-size:1.05rem; font-weight:600; }}
+  .flag {{ color:var(--surh); font-weight:600; font-style:italic; }}
+  .body {{ font-size:1.02rem; line-height:1.58; white-space:pre-wrap; }}
   .interject {{
-    position:fixed; bottom:0; left:0; right:0; background:var(--panel); border-top:1px solid var(--border);
-    padding:10px 24px; display:flex; gap:10px; justify-content:center;
+    position:fixed; bottom:0; left:0; right:0; background:var(--panel); border-top:1px solid var(--rule);
+    padding:12px 24px; display:flex; gap:10px; justify-content:center;
   }}
   .interject input {{
-    width:min(680px,70vw); padding:8px 12px; border-radius:6px; border:1px solid var(--border);
-    background:var(--bg); color:var(--ink); font-family:var(--sans);
+    width:min(680px,70vw); padding:8px 12px; border:1px solid var(--rule);
+    background:var(--bg); color:var(--ink); font-family:var(--serif); font-size:1rem;
   }}
-  .interject button {{ background:var(--crimson); border-color:var(--crimson); color:#fff; font-weight:700; }}
+  .interject button {{ background:var(--ink); border-color:var(--ink); color:var(--bg); font-weight:500; }}
 </style>
 </head>
 <body>
 <div class="topbar">
-  <span class="dot" id="dot"></span>
+  <svg class="pulse-drop" viewBox="0 0 100 89.3" aria-hidden="true"><path d="M100.0 36.8 42.1 0.0 0.0 52.5 57.9 89.3Z"/></svg>
   <span class="brand">{title}</span>
   <span class="status" id="status">Standing by...</span>
   <div class="actions">
-    <button type="button" id="themeBtn">Ahar / Obsidian</button>
+    <button type="button" id="themeBtn">Ahar / Gece</button>
   </div>
 </div>
 <main>
-  <h1>{topic}</h1>
+  <h1>{topic}{_INK_DROP_SVG}</h1>
   <div id="feed"></div>
 </main>
 <form class="interject" id="sayForm">
-  <input id="sayInput" placeholder="Moderator interjection (press Enter to inject into council ledger)..." autocomplete="off">
-  <button type="submit">Interject</button>
+  <input id="sayInput" placeholder="Moderator interjection (press Enter to record in ledger)..." autocomplete="off">
+  <button type="submit">Record</button>
 </form>
 <script>
 (function() {{
@@ -105,19 +123,18 @@ def render_spectator_html(ledger: SessionLedger, live: bool = True) -> str:
       const h = document.createElement('h2'); h.className = 'rnd'; h.textContent = 'Round ' + (d.round || 1);
       feed.appendChild(h);
     }} else if (ev.type === 'speech') {{
-      const card = document.createElement('div'); card.className = 'card';
-      card.style.setProperty('--accent', d.color || '#B0180E');
-      const flags = (d.flags || []).map(f => '<span class="flag">' + esc(f) + '</span>').join('');
+      const hasFlags = (d.flags || []).length > 0;
+      const card = document.createElement('div'); card.className = hasFlags ? 'card flagged' : 'card';
+      const flags = (d.flags || []).map(f => '<span class="flag">&#9670; ' + esc(f) + '</span>').join('');
       card.innerHTML = '<div class="meta"><b>' + esc(d.speaker) + '</b><span>' + esc(d.model) + ' · ' + esc(d.role) + '</span><span>' + (d.latency_ms||0) + ' ms</span>' + flags + '</div><div class="body">' + esc(d.text) + '</div>';
       feed.appendChild(card);
     }} else if (ev.type === 'speaker_muted') {{
-      const card = document.createElement('div'); card.className = 'card';
-      card.innerHTML = '<div class="meta"><b>' + esc(d.speaker) + '</b><span class="flag">MUTED</span></div><div class="body">' + esc(d.reason) + '</div>';
+      const card = document.createElement('div'); card.className = 'card flagged';
+      card.innerHTML = '<div class="meta"><b>' + esc(d.speaker) + '</b><span class="flag">&#9670; MUTED</span></div><div class="body">' + esc(d.reason) + '</div>';
       feed.appendChild(card);
     }} else if (ev.type === 'moderator_note') {{
       const card = document.createElement('div'); card.className = 'card';
-      card.style.setProperty('--accent', '#D4B475');
-      card.innerHTML = '<div class="meta"><b>Moderator</b><span>' + esc(ev.ts) + '</span></div><div class="body">' + esc(d.text) + '</div>';
+      card.innerHTML = '<div class="meta"><b>Moderator</b><em>' + esc(ev.ts) + '</em></div><div class="body">' + esc(d.text) + '</div>';
       feed.appendChild(card);
     }}
   }}
