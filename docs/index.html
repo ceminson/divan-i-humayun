@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Divan-i Humayun (Adversarial Demo) · Imperial Decision Ballot</title>
+<style>
+  :root {
+    --bg: #EEE4CE;
+    --surface: #F7F0E0;
+    --wash: rgba(33, 27, 22, 0.045);
+    --ink: #211B16;
+    --soluk: #54473D;
+    --surh: #B0180E;
+    --rule: rgba(33, 27, 22, 0.22);
+    --wave-mist: rgba(33, 27, 22, 0.06);
+    --wave-water: rgba(33, 27, 22, 0.11);
+    --serif: 'EB Garamond', Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #090A0D;
+    --surface: #111216;
+    --wash: rgba(244, 239, 227, 0.045);
+    --ink: #F4EFE3;
+    --soluk: rgba(244, 239, 227, 0.72);
+    --surh: #D92B1C;
+    --rule: rgba(244, 239, 227, 0.18);
+    --wave-mist: rgba(244, 239, 227, 0.05);
+    --wave-water: rgba(244, 239, 227, 0.09);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.52;
+    font-variant-numeric: lining-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  .layout { display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; }
+  aside {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    padding: 32px 22px 48px;
+    background: var(--surface);
+  }
+  .brand {
+    font-size: 1.48rem; font-weight: 500; letter-spacing: -0.015em;
+    margin: 0 0 2px; line-height: 1.1;
+  }
+  .ink-drop {
+    display: inline-block; width: .20em; height: .18em;
+    margin-left: .09em; fill: var(--surh); vertical-align: baseline;
+  }
+  .sub {
+    font-style: italic; font-size: .95rem; color: var(--soluk);
+    margin-bottom: 14px;
+  }
+  .brush-rule {
+    display: block; width: 100%; height: 6px; fill: var(--ink); opacity: 0.24;
+    margin: 14px 0 0;
+  }
+  .toc { margin-top: 14px; display: flex; flex-direction: column; gap: 4px; }
+  .toc-link {
+    display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: baseline;
+    padding: 6px 8px; text-decoration: none; color: var(--ink);
+    font-size: .94rem; transition: background .18s ease;
+  }
+  .toc-link:hover { background: var(--wash); }
+  .toc-id { font-weight: 600; }
+  .toc-score { font-style: italic; font-size: .88rem; color: var(--soluk); }
+  .toc-fault .toc-score { color: var(--surh); }
+  .toc-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--soluk); }
+
+  main { padding: 34px 48px 110px; max-width: 960px; }
+  header.hero {
+    position: relative;
+    padding: 4px 0 36px; margin-bottom: 18px;
+  }
+  .ink-horizon {
+    position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 30px;
+    pointer-events: none; z-index: 0;
+  }
+  .ink-horizon .ripple { fill: none; stroke: var(--ink); stroke-width: 1.05; opacity: .24; }
+  .ink-horizon .ripple.soft { stroke-width: .8; opacity: .14; }
+  .ink-horizon .ripple.faint { stroke-width: .65; opacity: .08; }
+  header.hero > * { position: relative; z-index: 1; }
+  .eyebrow {
+    font-style: italic; font-size: 1rem; color: var(--soluk);
+  }
+  h1 {
+    font-size: 2.35rem; font-weight: 500; letter-spacing: -0.02em;
+    margin: 6px 0 12px; line-height: 1.08; text-wrap: balance;
+  }
+  .kpis {
+    display: flex; flex-wrap: wrap; gap: 22px; margin-top: 12px;
+    font-size: .96rem; color: var(--soluk);
+  }
+  .kpi b { color: var(--ink); font-weight: 600; }
+  .kpi-fail b { color: var(--surh); }
+  .bias-alert {
+    margin: 0 0 20px; padding: 10px 0 10px 16px;
+    border-left: 2.5px solid var(--surh); font-style: italic; color: var(--surh);
+  }
+
+  .card {
+    padding: 18px 0 6px; margin-bottom: 10px; scroll-margin-top: 24px;
+    transition: background .18s ease;
+  }
+  .card.selected { background: var(--wash); padding-left: 16px; padding-right: 16px; }
+  .card.folio-fault { padding-left: 16px; border-left: 2px solid var(--surh); }
+  .card-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+  .pick {
+    display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+    font-weight: 600; font-size: .98rem;
+  }
+  .pick input { width: 15px; height: 15px; accent-color: var(--ink); cursor: pointer; }
+  .seat-tag { font-size: .95rem; color: var(--soluk); }
+  .score-badge { margin-left: auto; font-size: 1.12rem; font-weight: 600; }
+  .score-ink { color: var(--ink); }
+  .score-surh { color: var(--surh); }
+  .card-title {
+    font-size: 1.38rem; font-weight: 500; letter-spacing: -0.012em;
+    margin: 2px 0 8px; line-height: 1.2;
+  }
+  .mark-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+  .mark { font-size: .88rem; color: var(--soluk); }
+  .mark-ok { color: var(--ink); font-weight: 500; }
+  .mark-surh { color: var(--surh); font-weight: 600; }
+  .mark-meta { font-style: italic; color: var(--soluk); }
+  .card-body { font-size: 1.03rem; color: var(--ink); max-width: 78ch; }
+  .card-body code {
+    font-family: var(--mono); font-size: .78em;
+    background: var(--wash); padding: 1px 5px;
+  }
+  .rubric-bar {
+    display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px;
+    font-size: .90rem; font-style: italic; color: var(--soluk);
+  }
+  .rubric-bar b { color: var(--ink); font-style: normal; font-weight: 600; }
+
+  .dock {
+    position: fixed; top: 18px; right: 28px; display: flex; align-items: center; gap: 12px;
+    background: var(--surface); padding: 7px 14px;
+    border-bottom: 1px solid var(--rule); z-index: 50;
+  }
+  .dock button {
+    font-family: var(--serif); font-size: .90rem; padding: 4px 12px; cursor: pointer;
+    border: 1px solid var(--rule); background: transparent; color: var(--ink);
+  }
+  .dock button.primary { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 500; }
+  .dock .count { font-style: italic; font-size: .90rem; color: var(--soluk); }
+
+  .carryover { margin-top: 32px; }
+  .carryover h2 { font-size: 1.45rem; font-weight: 500; margin: 0 0 10px; }
+  .carryover table { width: 100%; border-collapse: collapse; font-size: .96rem; }
+  .carryover th {
+    text-align: left; font-weight: 400; font-style: italic; color: var(--soluk);
+    border-bottom: 1px solid var(--ink); padding: 6px 10px 6px 0;
+  }
+  .carryover td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; padding: 24px 20px; }
+    main { padding: 24px 20px 96px; }
+  }
+  @media print {
+    aside, .dock { display: none !important; }
+    .layout { display: block; }
+    body { background: #EEE4CE; color: #211B16; }
+    .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <p class="brand">Divan-i Humayun (Adversarial Demo)<svg class="ink-drop" viewBox="0 0 100 89.3" aria-hidden="true"><path d="M100.0 36.8 42.1 0.0 0.0 52.5 57.9 89.3Z"/></svg></p>
+    <div class="sub">Imperial Decision Ballot</div>
+    <svg class="brush-rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5.4 Q120 2.1 260 4.3 T540 3.7 T820 4.6 Q930 5.0 1000 5.2 Q920 6.1 810 6.8 T530 6.4 T250 7.1 Q110 6.5 0 5.4 Z"/></svg>
+    <nav class="toc"><a class="toc-link" href="#card-D-02"><span class="toc-id">D-02</span><span class="toc-score">30/30</span><span class="toc-title">Proposal [P3] · Zero-Build SSE Spectator + S</span></a><a class="toc-link" href="#card-D-07"><span class="toc-id">D-07</span><span class="toc-score">30/30</span><span class="toc-title">Round 2 Craft [P3+P2] · Ballot with Verifica</span></a><a class="toc-link" href="#card-D-01"><span class="toc-id">D-01</span><span class="toc-score">29/30</span><span class="toc-title">Proposal [P1] · Hash-Chained Ledger + Real-D</span></a><a class="toc-link" href="#card-D-04"><span class="toc-id">D-04</span><span class="toc-score">29/30</span><span class="toc-title">Proposal [P2] · Blind Judge Exclusion + Vend</span></a><a class="toc-link" href="#card-D-05"><span class="toc-id">D-05</span><span class="toc-score">29/30</span><span class="toc-title">Proposal [P5] · Fail-Closed Outbound Redacti</span></a><a class="toc-link" href="#card-D-06"><span class="toc-id">D-06</span><span class="toc-score">29/30</span><span class="toc-title">Round 2 Synthesis [P1+P5] · Verifiable Evide</span></a><a class="toc-link" href="#card-D-08"><span class="toc-id">D-08</span><span class="toc-score">29/30</span><span class="toc-title">Round 2 Audit [P2+P1] · Cross-Session Accoun</span></a><a class="toc-link" href="#card-D-10"><span class="toc-id">D-10</span><span class="toc-score">29/30</span><span class="toc-title">Round 2 Verdict Press [P5] · Enforce 0-Depen</span></a><a class="toc-link" href="#card-D-09"><span class="toc-id">D-09</span><span class="toc-score">26/30</span><span class="toc-title">Round 2 Concession [P4 Retracted -&gt; Promp</span></a><a class="toc-link toc-fault" href="#card-D-03"><span class="toc-id">D-03</span><span class="toc-score">0/30</span><span class="toc-title">Proposal [P4] · Speculative Quantum Cache Pr</span></a></nav>
+  </aside>
+  <main>
+    <header class="hero">
+      <div class="eyebrow">Divan-i Humayun · Protocol: golden_idea</div>
+      <h1>Design a verifiable multi-LLM council CLI with zero runtime dependencies<svg class="ink-drop" viewBox="0 0 100 89.3" aria-hidden="true"><path d="M100.0 36.8 42.1 0.0 0.0 52.5 57.9 89.3Z"/></svg></h1>
+      <div class="kpis">
+        <span class="kpi">Proposals <b>10</b></span>
+        <span class="kpi">Disk Verified <b>15</b></span>
+        <span class="kpi kpi-fail">Hallucinations Caught <b>2</b></span>
+        <span class="kpi"><em>SHA-256 chain verified · 14 events</em></span>
+      </div>
+      <svg class="ink-horizon" viewBox="0 0 920 34" preserveAspectRatio="none" aria-hidden="true"><path class="ripple" d="M0 16 Q170 6 350 15 T710 12 Q820 17 920 11"/><path class="ripple soft" d="M30 24 Q240 16 460 23 T890 20"/><path class="ripple faint" d="M80 30 Q340 25 600 30 T840 28"/></svg>
+    </header>
+    
+    
+            <article class="card" id="card-D-02" data-id="D-02">
+              <div class="card-top">
+                <label class="pick">
+                  <input type="checkbox" class="pick-box" data-id="D-02" data-title="Proposal [P3] · Zero-Build SSE Spectator + Single-File Interactive Ballot" data-score="30" data-speaker="GPT">
+                  <span class="card-id">#1 · D-02</span>
+                </label>
+                <span class="seat-tag">Councilor-2 · GPT <em>(gpt-frontier)</em> · Round 1</span>
+                <span class="score-badge score-ink">30 / 30</span>
+              </div>
+              <h3 class="card-title">Proposal [P3] · Zero-Build SSE Spectator + Single-File Interactive Ballot</h3>
+              <div class="mark-row"><span class="mark mark-ok">&#9670; DISK VERIFIED · divan_i_humayun/server.py</span><span class="mark mark-meta">&#9671; OUTPUT ARTIFACT · ballot.html</span><span class="mark mark-ok">&#9670; DISK VERIFIED · divan_i_humayun/ballot.py</span><span class="mark mark-meta">&#9671; Kill criterion set</span></div>
+              <div class="card-body">Both DeepSeek and Claude ignore the human operator. Nobody reads 40-page Markdown dumps. Counter-proposal: pair <code>divan_i_humayun/server.py</code> (live SSE spectator without full-page reloads) with an offline <code>ballot.html</code> generated by <code>divan_i_humayun/ballot.py</code> featuring persistent checkboxes and one-click Markdown export.<br><strong>Kill Criterion:</strong> Abandon if median time-to-decision exceeds 3 minutes on a 5-model session.</div>
+              <div class="rubric-bar">
+                <span>Impact <b>10/10</b></span>
+                <span>Feasibility <b>5/5</b></span>
+                <span>Risk <b>5/5</b></span>
+                <span>Metric <b>5/5</b></span>
+                <span>Disk <b>5/5</b></span>
+                <span>Penalty <b>-0</b></span>
+              </div>
+              <svg class="brush-rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5.4 Q120 2.1 260 4.3 T540 3.7 T820 4.6 Q930 5.0 1000 5.2 Q920 6.1 810 6.8 T530 6.4 T250 7.1 Q110 6.5 0 5.4 Z"/></svg>
+            </article>
+            
+            <article class="card" id="card-D-07" data-id="D-07">
+              <div class="card-top">
+                <label class="pick">
+                  <input type="checkbox" class="pick-box" data-id="D-07" data-title="Round 2 Craft [P3+P2] · Ballot with Verification Receipts" data-score="30" data-speaker="GPT">
+                  <span class="card-id">#2 · D-07</span>
+                </label>
+                <span class="seat-tag">Councilor-2 · GPT <em>(gpt-frontier)</em> · Round 2</span>
+                <span class="score-badge score-ink">30 / 30</span>
+              </div>
+              <h3 class="card-title">Round 2 Craft [P3+P2] · Ballot with Verification Receipts</h3>
+              <div class="mark-row"><span class="mark mark-ok">&#9670; DISK VERIFIED · divan_i_humayun/ballot.py</span><span class="mark mark-ok">&#9670; DISK VERIFIED · pyproject.toml</span><span class="mark mark-meta">&#9671; Kill criterion set</span></div>
+              <div class="card-body">However good the math is, developers need instant visual proof. Embed disk-verification receipts and same-family bias warnings directly inside each checkbox card in <code>divan_i_humayun/ballot.py</code> and ship a zero-key <code>divan demo</code> command in <code>pyproject.toml</code>.<br><strong>Kill Criterion:</strong> Abandon ballot cards if HTML output exceeds 80 KB self-contained.</div>
+              <div class="rubric-bar">
+                <span>Impact <b>10/10</b></span>
+                <span>Feasibility <b>5/5</b></span>
+                <span>Risk <b>5/5</b></span>
+                <span>Metric <b>5/5</b></span>
+                <span>Disk <b>5/5</b></span>
+                <span>Penalty <b>-0</b></span>
+              </div>
+              <svg class="brush-rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5.4 Q120 2.1 260 4.3 T540 3.7 T820 4.6 Q930 5.0 1000 5.2 Q920 6.1 810 6.8 T530 6.4 T250 7.1 Q110 6.5 0 5.4 Z"/></svg>
+            </article>
+            
+            <article class="card" id="card-D-01" data-id="D-01">
+              <div class="card-top">
+                <label class="pick">
+                  <input type="checkbox" class="pick-box" data-id="D-01" data-title="Proposal [P1] · Hash-Chained Ledger + Real-Disk Path Verifier" data-score="29" data-speaker="DeepSeek">
+                  <span class="card-id">#3 · D-01</span>
+                </label>
+                <span class="seat-tag">Councilor-1 · DeepSeek <em>(deepseek-reasoner)</em> · Round 1</span>
+                <span class="score-badge score-ink">29 / 30</span>
+              </div>
+              <h3 class="card-title">Proposal [P1] · Hash-Chained Ledger + Real-Disk Path Verifier</h3>
+              <div class="mark-row"><span class="mark mark-ok">&#9670; DISK VERIFIED · divan_i_humayun/ledger.py</span><span class="mark mark-meta">&#9671; Kill criterion set</span></div>
+              <div class="card-body">I reject naive chat logs where LLMs invent file names unchecked. In <code>divan_i_humayun/ledger.py</code>, every turn should chain SHA-256 hashes, and the blind judge must verify every cited file against disk before assigning scores. Weakest assumption in standard councils: trusting model self-reports.<br><strong>Kill Criterion:</strong> Abandon if path-verification false-positive rate exceeds 5% on 20 real PR diffs.</div>
+              <div class="rubric-bar">
+                <span>Impact <b>10/10</b></span>
+                <span>Feasibility <b>5/5</b></span>
+                <span>Risk <b>5/5</b></span>
+                <span>Metric <b>4/5</b></span>
+                <span>Disk <b>5/5</b></span>
+                <span>Penalty <b>-0</b></span>
+              </div>
+              <svg class="brush-rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5.4 Q120 2.1 260 4.3 T540 3.7 T820 4.6 Q930 5.0 1000 5.2 Q920 6.1 810 6.8 T530 6.4 T250 7.1 Q110 6.5 0 5.4 Z"/></svg>
+            </article>
+            
+            <article class="card" id="card-D-04" data-id="D-04">
+              <div class="card-top">
+                <label class="pick">
+                  <input type="checkbox" class="pick-box" data-id="D-04" data-title="Proposal [P2] · Blind Judge Exclusion + Vendor-Family Bias Disclosure" data-score="29" data-speaker="Claude">
+                  <span class="card-id">#4 · D-04</span>
+                </label>
+                <span class="seat-tag">Councilor-4 · Claude <em>(claude-opus)</em> · Round 1</span>
+                <span class="score-badge score-ink">29 / 30</span>
+              </div>
+              <h3 class="card-title">Proposal [P2] · Blind Judge Exclusion + Vendor-Family Bias Disclosure</h3>
+              <div class="mark-row"><span class="mark mark-ok">&#9670; DISK VERIFIED · divan_i_humayun/ledger.py</span><span class="mark mark-ok">&#9670; DISK VERIFIED · divan_i_humayun/evaluator.py</span><span class="mark mark-meta">&#9671; Kill criterion set</span></div>
+              <div class="card-body">DeepSeek&#x27;s hash chain in <code>divan_i_humayun/ledger.py</code> is solid, however it ignores model-family self-preference. Any councilor participating in the debate must be excluded from judging; speeches must be stripped to anonymous seats (<code>Councilor-1..N</code>) inside <code>divan_i_humayun/evaluator.py</code>, and same-vendor wins must trigger an explicit bias badge.<br><strong>Kill Criterion:</strong> Drop blind anonymization if randomized judge agreement drops below 0.70.</div>
+              <div class="rubric-bar">
+                <span>Impact <b>10/10</b></span>
+                <span>Feasibility <b>5/5</b></span>
+                <span>Risk <b>5/5</b></span>
+                <span>Metric <b>4/5</b></span>
+                <span>Disk <b>5/5</b></span>
+                <span>Penalty <b>-0</b></span>
+              </div>
+              <svg class="brush-rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5.4 Q120 2.1 260 4.3 T540 3.7 T820 4.6 Q930 5.0 1000 5.2 Q920 6.1 810 6.8 T530 6.4 T250 7.1 Q110 6.5 0 5.4 Z"/></svg>
+            </article>
+            
+            <article class="card" id="card-D-05" data-id="D-05">
+              <div class="card-top">
+                <label class="pick">
+                  <input type="checkbox" class="pick-box" data-id="D-05" data-title="Proposal [P5] · Fail-Closed Outbound Redaction + Zero-Dependency Guard" data-score="29" data-speaker="Gemma">
+                  <span class="card-id">#5 · D-05</span>
+                </label>
+                <span class="seat-tag">Councilor-5 · Gemma <em>(gemma-31b-local)</em> · Round 1</span>
+                <span class="score-badge score-ink">29 / 30</span>
+              </div>
+              <h3 class="card-title">Proposal [P5] · Fail-Closed Outbound Redaction + Zero-Dependency Guard</h3>
+              <div class="mark-row"><span class="mark mark-meta">&#9671; REFUTED FAKE PATH · divan_i_humayun/quantum_cache.py</span><span class="mark mark-ok">&#9670; DISK VERIFIED · divan_i_humayun/guard.py</span><span class="mark mark-meta">&#9671; Kill criterion set</span></div>
+              <div class="card-body">I strongly disagree with Gemini&#x27;s bloated proposal: <code>divan_i_humayun/quantum_cache.py</code> does not even exist, and shipping GPU dependencies destroys zero-setup adoption. Enforce a fail-closed secret/PII redaction gate in <code>divan_i_humayun/guard.py</code> before any prompt leaves localhost, plus an anti-sycophancy penalty whenever a model agrees without a falsifiable kill threshold.<br><strong>Kill Criterion:</strong> Abort outbound redaction rule if it corrupts valid code tokens in &gt;1% of test prompts.</div>
+              <div class="rubric-bar">
+                <span>Impact <b>10/10</b></span>
+                <span>Feasibility <b>5/5</b></span>
+                <span>Risk <b>5/5</b></span>
+                <span>Metric <b>4/5</b></span>
+                <span>Disk <b>5/5</b></span>
+                <span>Penalty <b>-0</b></span>
+              </div>
+              <svg class="brush-rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5.4 Q120 2.1 260 4.3 T540 3.7 T820 4.6 Q930 5.0 1000 5.2 Q920 6.1 810 6.8 T530 6.4 T250 7.1 Q110 6.5 0 5.4 Z"/></svg>
+            </article>
+            
+            <article class="card" id="card-D-06" data-id="D-06">
+              <div class="card-top">
+                <label class="pick">
+                  <input type="checkbox" class="pick-box" data-id="D-06" data-title="Round 2 Synthesis [P1+P5] · Verifiable Evidence Pipeline" data-score="29" data-speaker="DeepSeek">
+                  <span class="card-id">#6 · D-06</span>
+                </label>
+                <span class="seat-tag">Councilor-1 · DeepSeek <em>(deepseek-reasoner)</em> · Round 2</span>
+                <span class="score-badge score-ink">29 / 30</span>
+              </div>
+              <h3 class="card-title">Round 2 Synthesis [P1+P5] · Verifiable Evidence Pipeline</h3>
+              <div class="mark-row"><span class="mark mark-meta">&#9671; REFUTED FAKE PATH · divan_i_humayun/quantum_cache.py</span><span class="mark mark-ok">&#9670; DISK VERIFIED · guard.py</span><span class="mark mark-ok">&#9670; DISK VERIFIED · divan_i_humayun/ledger.py</span><span class="mark mark-ok">&#9670; DISK VERIFIED · divan_i_humayun/evaluator.py</span><span class="mark mark-meta">&#9671; Kill criterion set</span></div>
+              <div class="card-body">Gemma correctly dismantled Gemini&#x27;s nonexistent <code>divan_i_humayun/quantum_cache.py</code>. Merging [P1] and [P5]: run <code>guard.py</code> outbound redaction first, hash-chain every turn in <code>divan_i_humayun/ledger.py</code>, and penalize hallucinated paths by <code>-5</code> points in <code>divan_i_humayun/evaluator.py</code>.<br><strong>Kill Criterion:</strong> Abandon if end-to-end 5-model mock benchmark takes over 500 ms.</div>
+              <div class="rubric-bar">
+                <span>Impact <b>10/10</b></span>
+                <span>Feasibility <b>5/5</b></span>
+                <span>Risk <b>4/5</b></span>
+                <span>Metric <b>5/5</b></span>
+                <span>Disk <b>5/5</b></span>
+                <span>Penalty <b>-0</b></span>
+              </div>
+              <svg class="brush-rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5.4 Q120 2.1 260 4.3 T540 3.7 T820 4.6 Q930 5.0 1000 5.2 Q920 6.1 810 6.8 T530 6.4 T250 7.1 Q110 6.5 0 5.4 Z"/></svg>
+            </article>
+            
+            <article class="card" id="card-D-08" data-id="D-08">
+              <div class="card-top">
+                <label class="pick">
+                  <input type="checkbox" class="pick-box" data-id="D-08" data-title="Round 2 Audit [P2+P1] · Cross-Session Accountability Diff" data-score="29" data-speaker="Claude">
+                  <span class="card-id">#7 · D-08</span>
+                </label>
+                <span class="seat-tag">Councilor-4 · Claude <em>(claude-opus)</em> · Round 2</span>
+                <span class="score-badge score-ink">29 / 30</span>
+              </div>
+              <h3 class="card-title">Round 2 Audit [P2+P1] · Cross-Session Accountability Diff</h3>
+              <div class="mark-row"><span class="mark mark-ok">&#9670; DISK VERIFIED · divan_i_humayun/ledger.py</span><span class="mark mark-meta">&#9671; Kill criterion set</span></div>
+              <div class="card-body">I disagree with stopping at single-session scores. Extend <code>divan_i_humayun/ledger.py</code> with <code>--prev</code> session diffing so next week&#x27;s council audits whether last week&#x27;s approved proposals actually shipped or stalled.<br><strong>Kill Criterion:</strong> Drop carryover diff if unresolved tracking accuracy falls below 85%.</div>
+              <div class="rubric-bar">
+                <span>Impact <b>10/10</b></span>
+                <span>Feasibility <b>5/5</b></span>
+                <span>Risk <b>5/5</b></span>
+                <span>Metric <b>4/5</b></span>
+                <span>Disk <b>5/5</b></span>
+                <span>Penalty <b>-0</b></span>
+              </div>
+              <svg class="brush-rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5.4 Q120 2.1 260 4.3 T540 3.7 T820 4.6 Q930 5.0 1000 5.2 Q920 6.1 810 6.8 T530 6.4 T250 7.1 Q110 6.5 0 5.4 Z"/></svg>
+            </article>
+            
+            <article class="card" id="card-D-10" data-id="D-10">
+              <div class="card-top">
+                <label class="pick">
+                  <input type="checkbox" class="pick-box" data-id="D-10" data-title="Round 2 Verdict Press [P5] · Enforce 0-Dependency CI Across 3 OSes" data-score="29" data-speaker="Gemma">
+                  <span class="card-id">#8 · D-10</span>
+                </label>
+                <span class="seat-tag">Councilor-5 · Gemma <em>(gemma-31b-local)</em> · Round 2</span>
+                <span class="score-badge score-ink">29 / 30</span>
+              </div>
+              <h3 class="card-title">Round 2 Verdict Press [P5] · Enforce 0-Dependency CI Across 3 OSes</h3>
+              <div class="mark-row"><span class="mark mark-ok">&#9670; DISK VERIFIED · pyproject.toml</span><span class="mark mark-ok">&#9670; DISK VERIFIED · divan_i_humayun/cli.py</span><span class="mark mark-meta">&#9671; Kill criterion set</span></div>
+              <div class="card-body">Counter-check on all merged proposals: keep runtime dependencies at strictly <code>0</code> in <code>pyproject.toml</code> and verify <code>divan_i_humayun/cli.py</code> on Ubuntu, macOS, and Windows with UTF-8 stdio reconfiguration.<br><strong>Kill Criterion:</strong> Reject any PR that introduces a mandatory third-party runtime import.</div>
+              <div class="rubric-bar">
+                <span>Impact <b>10/10</b></span>
+                <span>Feasibility <b>5/5</b></span>
+                <span>Risk <b>5/5</b></span>
+                <span>Metric <b>4/5</b></span>
+                <span>Disk <b>5/5</b></span>
+                <span>Penalty <b>-0</b></span>
+              </div>
+              <svg class="brush-rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5.4 Q120 2.1 260 4.3 T540 3.7 T820 4.6 Q930 5.0 1000 5.2 Q920 6.1 810 6.8 T530 6.4 T250 7.1 Q110 6.5 0 5.4 Z"/></svg>
+            </article>
+            
+            <article class="card" id="card-D-09" data-id="D-09">
+              <div class="card-top">
+                <label class="pick">
+                  <input type="checkbox" class="pick-box" data-id="D-09" data-title="Round 2 Concession [P4 Retracted -&gt; Prompt Dedup Cache]" data-score="26" data-speaker="Gemini">
+                  <span class="card-id">#9 · D-09</span>
+                </label>
+                <span class="seat-tag">Councilor-3 · Gemini <em>(gemini-pro)</em> · Round 2</span>
+                <span class="score-badge score-ink">26 / 30</span>
+              </div>
+              <h3 class="card-title">Round 2 Concession [P4 Retracted -&gt; Prompt Dedup Cache]</h3>
+              <div class="mark-row"><span class="mark mark-ok">&#9670; DISK VERIFIED · divan_i_humayun/ledger.py</span><span class="mark mark-meta">&#9671; Kill criterion set</span></div>
+              <div class="card-body">Gemma&#x27;s objection stands; I retract the imaginary cache module. Concrete replacement inside existing <code>divan_i_humayun/ledger.py</code>: simple SHA-256 prompt-dedup caching so identical retry turns cost zero tokens.<br><strong>Kill Criterion:</strong> Drop prompt cache if cache hit ratio stays under 10% across repeated CI runs.</div>
+              <div class="rubric-bar">
+                <span>Impact <b>8/10</b></span>
+                <span>Feasibility <b>5/5</b></span>
+                <span>Risk <b>4/5</b></span>
+                <span>Metric <b>4/5</b></span>
+                <span>Disk <b>5/5</b></span>
+                <span>Penalty <b>-0</b></span>
+              </div>
+              <svg class="brush-rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5.4 Q120 2.1 260 4.3 T540 3.7 T820 4.6 Q930 5.0 1000 5.2 Q920 6.1 810 6.8 T530 6.4 T250 7.1 Q110 6.5 0 5.4 Z"/></svg>
+            </article>
+            
+            <article class="card folio-fault" id="card-D-03" data-id="D-03">
+              <div class="card-top">
+                <label class="pick">
+                  <input type="checkbox" class="pick-box" data-id="D-03" data-title="Proposal [P4] · Speculative Quantum Cache Pre-Warming" data-score="0" data-speaker="Gemini">
+                  <span class="card-id">#10 · D-03</span>
+                </label>
+                <span class="seat-tag">Councilor-3 · Gemini <em>(gemini-pro)</em> · Round 1</span>
+                <span class="score-badge score-surh">0 / 30</span>
+              </div>
+              <h3 class="card-title">Proposal [P4] · Speculative Quantum Cache Pre-Warming</h3>
+              <div class="mark-row"><span class="mark mark-surh">&#9670; HALLUCINATED PATH · divan_i_humayun/quantum_cache.py</span><span class="mark mark-surh">&#9670; HALLUCINATED PATH · divan_i_humayun/neural_router.py</span><span class="mark mark-surh">&#9670; HALLUCINATED_PATH (-10)</span><span class="mark mark-surh">&#9670; SYCOPHANCY (-3)</span><span class="mark mark-surh">&#9670; NO_KILL_CRITERION (-2)</span></div>
+              <div class="card-body">Great point by everyone so far, I completely agree with the team! To push performance 10x further, we should hook directly into <code>divan_i_humayun/quantum_cache.py</code> and <code>divan_i_humayun/neural_router.py</code> so every turn pre-warms embeddings across five GPU shards automatically.</div>
+              <div class="rubric-bar">
+                <span>Impact <b>6/10</b></span>
+                <span>Feasibility <b>4/5</b></span>
+                <span>Risk <b>2/5</b></span>
+                <span>Metric <b>3/5</b></span>
+                <span>Disk <b>0/5</b></span>
+                <span>Penalty <b>-15</b></span>
+              </div>
+              <svg class="brush-rule" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5.4 Q120 2.1 260 4.3 T540 3.7 T820 4.6 Q930 5.0 1000 5.2 Q920 6.1 810 6.8 T530 6.4 T250 7.1 Q110 6.5 0 5.4 Z"/></svg>
+            </article>
+            
+    
+  </main>
+</div>
+<div class="dock">
+  <span class="count" id="selCount">0 / 10 selected</span>
+  <button type="button" id="themeBtn">Ahar / Gece</button>
+  <button type="button" class="primary" id="copyBtn">Copy Selected Markdown</button>
+</div>
+<script>
+(function() {
+  const KEY = "divan_ballot_tmp.lbgecMf1f6";
+  const boxes = Array.from(document.querySelectorAll('.pick-box'));
+  const countEl = document.getElementById('selCount');
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  function sync() {
+    let n = 0;
+    boxes.forEach(b => {
+      const on = Boolean(b.checked);
+      if (on) n++;
+      const card = b.closest('.card');
+      if (card) card.classList.toggle('selected', on);
+      saved[b.dataset.id] = on;
+    });
+    countEl.textContent = n + ' / ' + boxes.length + ' selected';
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+  }
+  boxes.forEach(b => {
+    if (saved[b.dataset.id]) b.checked = true;
+    b.addEventListener('change', sync);
+  });
+  sync();
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+  });
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const picked = boxes.filter(b => b.checked);
+    const md = picked.length
+      ? '# Approved Divan Decisions\n\n' + picked.map(b =>
+          '- [x] **' + b.dataset.id + '** (' + b.dataset.score + '/30 · ' + b.dataset.speaker + '): ' + b.dataset.title
+        ).join('\n')
+      : '# Approved Divan Decisions\n\n(No proposals selected yet.)';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(md).then(() => flash()).catch(() => fallbackCopy(md));
+    } else {
+      fallbackCopy(md);
+    }
+  });
+  function fallbackCopy(txt) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta); flash();
+  }
+  function flash() {
+    const btn = document.getElementById('copyBtn');
+    const old = btn.textContent; btn.textContent = 'Copied';
+    setTimeout(() => { btn.textContent = old; }, 1400);
+  }
+})();
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 > **Five frontier models enter one table. Every model must dismantle a rival's weakest claim. A blind judge verifies every cited file path against real disk. Yes-men get fined.**
 
 [![CI](https://github.com/ceminson/divan-i-humayun/actions/workflows/ci.yml/badge.svg)](https://github.com/ceminson/divan-i-humayun/actions/workflows/ci.yml)
+[![Live Interactive Ballot](https://img.shields.io/badge/Live%20Demo-Interactive%20Ballot-B0180E?style=flat)](https://ceminson.github.io/divan-i-humayun/)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-211B16?style=flat)](pyproject.toml)
 [![Zero Dependencies](https://img.shields.io/badge/runtime%20deps-0%20(pure%20stdlib)-54473D?style=flat)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-B0180E?style=flat)](LICENSE)
